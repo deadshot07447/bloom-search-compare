@@ -1,0 +1,223 @@
+{
+  "info": {
+    "name": "Bloom Filter Email Lookup Simulator",
+    "_postman_id": "c1f76d40-9a72-4b2a-a92a-8d6c70a1a011",
+    "description": "Comprehensive API collection for the Bloom Filter Demonstration Project.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Search APIs",
+      "item": [
+        {
+          "name": "Normal Search (Direct MySQL Query)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"alex.smith42@gmail.com\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/search/normal",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["search", "normal"]
+            },
+            "description": "Performs direct database existence check in MySQL."
+          },
+          "response": []
+        },
+        {
+          "name": "Bloom Search (In-Memory Filter Check)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"alex.smith42@gmail.com\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/search/bloom",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["search", "bloom"]
+            },
+            "description": "Performs Bloom Filter check first, querying MySQL only on positive."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Benchmark API",
+      "item": [
+        {
+          "name": "Run Benchmark",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"iterations\": 10000,\n    \"existingRatio\": 20\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/benchmark",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["benchmark"]
+            },
+            "description": "Runs side-by-side benchmark comparing Normal search vs Bloom filter search."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Dataset APIs",
+      "item": [
+        {
+          "name": "Generate Dataset (10K)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/dataset/generate?count=10000",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "dataset", "generate"],
+              "query": [
+                {
+                  "key": "count",
+                  "value": "10000"
+                }
+              ]
+            },
+            "description": "Bulk generates unique random emails and indexes them in MySQL and the Bloom Filter."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Dataset Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/dataset/stats",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "dataset", "stats"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Sample Emails",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/dataset/sample?limit=10",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "dataset", "sample"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Clear Dataset",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/dataset/clear",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "dataset", "clear"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Bloom Filter APIs",
+      "item": [
+        {
+          "name": "Get Bloom Filter Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/bloom/stats",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "bloom", "stats"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reload Bloom Filter from MySQL",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/bloom/reload",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "bloom", "reload"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reset Bloom Filter Bits",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/bloom/reset",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "bloom", "reset"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
