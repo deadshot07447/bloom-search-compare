@@ -76,81 +76,105 @@ flowchart TD
 
 ## 📋 Prerequisites
 
-1. **Java JDK 22** or higher installed (`java -version`).
-2. **Apache Maven 3.9+** installed (`mvn -version`).
-3. **Node.js 18+** and **npm** installed (`node -v`).
-4. **MySQL 8.0+** running locally on port `3306`.
+Before running the project, make sure you have the following installed:
+- **Java**: JDK 17 or 22 (`java -version`)
+- **Node.js**: v18+ and npm (`node -v`, `npm -v`)
+- **MySQL Server**: 8.0+ running on port `3306` (`mysql --version`)
+- *(Optional)* **Maven 3.9+** (A self-contained `mvnw.cmd` wrapper is included so global Maven is not required)
 
 ---
 
-## 🛠️ Step-by-Step Setup
+## 🚀 How to Run the Project (Step-by-Step)
 
-### Step 1: Database Setup (MySQL 8)
+### Step 1: Database Setup & Initial Seeding
 
-Run the SQL script located at `database/schema.sql` or execute:
+1. Open **MySQL Workbench** or MySQL CLI.
+2. Execute the initialization script located in [database/schema.sql](file:///d:/bloom-filter%20demo/database/schema.sql).
+3. Seed the initial **50,000 unique `@gmail.com` records** using the built-in stored procedure:
 
 ```sql
-CREATE DATABASE IF NOT EXISTS `bloom_filter_demo`
-    DEFAULT CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-
+-- Select database
 USE `bloom_filter_demo`;
 
-CREATE TABLE IF NOT EXISTS `emails` (
-    `id` BIGINT NOT NULL AUTO_INCREMENT,
-    `email` VARCHAR(255) NOT NULL,
-    PRIMARY KEY (`id`),
-    UNIQUE KEY `uk_email` (`email`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- Seed 50,000 emails (takes ~1-2 seconds)
+CALL SeedRandomEmails(50000);
+
+-- Verify count
+SELECT COUNT(*) FROM `emails`;
 ```
+
+> **Tip:** You can scale up to 100K, 500K, or 1M records at any time by calling `CALL SeedRandomEmails(500000);` or directly inside the frontend UI.
 
 ---
 
-### Step 2: Configure Backend (`application.properties`)
+### Step 2: Configure Database Credentials
 
-Edit `backend/src/main/resources/application.properties` to match your MySQL credentials:
+Open [backend/src/main/resources/application.properties](file:///d:/bloom-filter%20demo/backend/src/main/resources/application.properties) and update your MySQL username and password if different:
 
 ```properties
 spring.datasource.url=jdbc:mysql://localhost:3306/bloom_filter_demo?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&rewriteBatchedStatements=true
 spring.datasource.username=root
 spring.datasource.password=root
-
-# Bloom Filter Sizing (10,000,000 bits = ~1.19 MB memory, optimal for 1M records)
-bloom.filter.bit-size=10000000
-bloom.filter.hash-functions=7
 ```
 
 ---
 
-### Step 3: Run the Backend
+### Step 3: Start the Backend (Spring Boot 3)
 
-Open a terminal in `d:/bloom-filter demo/backend`:
+Open a PowerShell terminal in the project root:
 
-```bash
+#### Option A: 1-Click PowerShell Script (Easiest)
+```powershell
+.\run-backend.ps1
+```
+
+#### Option B: Using Maven Wrapper (Inside `backend/` directory)
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run
+```
+
+#### Option C: Using System Maven
+```powershell
 cd backend
 mvn spring-boot:run
 ```
 
-The Spring Boot backend will start on **`http://localhost:8080`**.
-
-On startup, it will:
-1. Scan the `emails` table in MySQL.
-2. Populate the in-memory Bloom Filter.
-3. Measure and log initialization time and memory stats.
+**Backend Health Check:**
+Once started, the backend runs on **`http://localhost:8080`**. 
+On startup, Spring Boot automatically scans MySQL, pre-warms the in-memory Bloom Filter bit array, and logs startup statistics in the console.
 
 ---
 
-### Step 4: Run the Frontend
+### Step 4: Start the Frontend (React + Vite)
 
-Open a new terminal in `d:/bloom-filter demo/frontend`:
+Open a **second** terminal window:
 
-```bash
+```powershell
 cd frontend
 npm install
 npm run dev
 ```
 
-The React dashboard will be accessible at: **`http://localhost:5173`**
+**Access the Web Application:**
+Open your browser and navigate to:
+👉 **`http://localhost:5173`**
+
+---
+
+### 🎮 How to Use the Demo Dashboard
+
+1. **Interactive Email Availability Checker**:
+   - Click **"Try Existing Gmail"** to fetch a random email from MySQL and see both Normal Search and Bloom Search return a match.
+   - Click **"Try Unregistered Gmail"** to search a non-existent email and witness the Bloom Filter return *False* in **~0.02 ms** while **completely bypassing MySQL (0 DB calls)**.
+2. **High-Volume Benchmark Engine**:
+   - Choose query iterations (e.g. `10,000 lookups`) and adjust the existing email ratio (e.g. `20%`).
+   - Click **"Run Benchmark"** to see live latency and throughput comparison tables with saved query metrics.
+   - Click **"Export CSV"** to download the benchmark report.
+3. **Performance Visualizations**:
+   - View Recharts bar charts comparing execution times (ms) and database query traffic.
+4. **Dataset Manager**:
+   - Click preset buttons (`+10K`, `+50K`, `+100K`, `+500K`, `+1M`) to batch insert new Gmail addresses and watch the Bloom Filter bit occupancy adapt in real time.
 
 ---
 
